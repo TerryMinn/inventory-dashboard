@@ -1,6 +1,6 @@
 import React from 'react';
-import { Card, Row, Col, Table, Tag, Progress, Statistic, Descriptions, Typography, Space } from 'antd';
-import { TeamOutlined, InboxOutlined, ApartmentOutlined, DatabaseOutlined } from '@ant-design/icons';
+import { Card, Row, Col, Table, Tag, Progress, Statistic, Typography, Space } from 'antd';
+import { TeamOutlined, InboxOutlined, ApartmentOutlined, DatabaseOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { warehouses, products } from '../data/dummyData';
 
 const { Title } = Typography;
@@ -10,106 +10,123 @@ const WarehouseView: React.FC = () => {
   const totalCurrent = warehouses.reduce((s, w) => s + w.currentItems, 0);
 
   const columns = [
-    { title: 'ID', dataIndex: 'id', key: 'id', width: 80, render: (id: string) => <Tag color="blue">{id}</Tag> },
-    { title: 'Name', dataIndex: 'name', key: 'name', render: (n: string) => <span style={{ fontWeight: 600 }}>{n}</span> },
-    { title: 'Location', dataIndex: 'location', key: 'location' },
-    { title: 'Manager', dataIndex: 'manager', key: 'manager', render: (m: string) => <Space><TeamOutlined />{m}</Space> },
+    { title: 'ID', dataIndex: 'id', key: 'id', width: 80, render: (id: string) => <Tag color="blue" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{id}</Tag> },
+    { title: 'NAME', dataIndex: 'name', key: 'name', render: (n: string) => <span style={{ fontWeight: 600, letterSpacing: 0.5 }}>{n}</span> },
+    { title: 'LOCATION', dataIndex: 'location', key: 'location', render: (l: string) => <Space><EnvironmentOutlined style={{ color: '#4e5667' }} /><span style={{ color: '#8a92a6', fontSize: 13 }}>{l}</span></Space> },
+    { title: 'MANAGER', dataIndex: 'manager', key: 'manager', render: (m: string) => <Space><TeamOutlined style={{ color: '#00e5c7' }} /><span>{m}</span></Space> },
     {
-      title: 'Capacity',
+      title: 'CAPACITY USAGE',
       key: 'capacity',
-      render: (_: any, record: any) => (
-        <div>
-          <Progress
-            percent={Math.round((record.currentItems / record.capacity) * 100)}
-            strokeColor={record.currentItems / record.capacity > 0.8 ? '#ff4d4f' : '#1677ff'}
-            size="small"
-            showInfo={false}
-          />
-          <span style={{ fontSize: 12, color: '#999' }}>{record.currentItems.toLocaleString()} / {record.capacity.toLocaleString()}</span>
-        </div>
-      ),
+      render: (_: any, record: any) => {
+        const pct = Math.round((record.currentItems / record.capacity) * 100);
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Progress percent={pct} size="small" strokeColor={pct > 80 ? '#ff3d5a' : pct > 60 ? '#e5a500' : '#00e5c7'} trailColor="rgba(255,255,255,0.04)" strokeWidth={4} style={{ margin: 0, flex: 1 }} />
+            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: '#8a92a6', minWidth: 65, textAlign: 'right' }}>{record.currentItems.toLocaleString()} / {record.capacity.toLocaleString()}</span>
+          </div>
+        );
+      },
     },
   ];
 
+  const statusColors: Record<string, string> = {
+    'in-stock': '#00e5c7',
+    'low-stock': '#e5a500',
+    'out-of-stock': '#ff3d5a',
+  };
+
   return (
     <div>
-      <Title level={4} style={{ marginBottom: 16 }}>Warehouses</Title>
+      <div style={{ marginBottom: 20, display: 'flex', alignItems: 'baseline', gap: 12 }}>
+        <Title level={4} style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, letterSpacing: 3, color: '#00e5c7', margin: 0 }}>WAREHOUSE MATRIX</Title>
+        <div style={{ height: 1, flex: 1, background: 'linear-gradient(90deg, rgba(0,229,199,0.3), transparent)' }}></div>
+      </div>
 
-      {/* Summary Cards */}
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+      <Row gutter={[12, 12]} style={{ marginBottom: 20 }}>
         <Col xs={24} sm={12} lg={6}>
-          <Card className="stat-card">
-            <Statistic title="Total Warehouses" value={warehouses.length} prefix={<ApartmentOutlined />} valueStyle={{ color: '#1677ff' }} />
+          <Card className="stat-card" bordered={false}>
+            <Statistic title="TOTAL WAREHOUSES" value={warehouses.length} prefix={<ApartmentOutlined />} valueStyle={{ color: '#00e5c7', fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }} />
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card className="stat-card">
-            <Statistic title="Total Capacity" value={totalCapacity} prefix={<DatabaseOutlined />} valueStyle={{ color: '#52c41a' }} />
+          <Card className="stat-card" bordered={false}>
+            <Statistic title="TOTAL CAPACITY" value={totalCapacity.toLocaleString()} prefix={<DatabaseOutlined />} valueStyle={{ color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }} />
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card className="stat-card">
-            <Statistic title="Items Stored" value={totalCurrent} prefix={<InboxOutlined />} valueStyle={{ color: '#fa8c16' }} />
+          <Card className="stat-card" bordered={false}>
+            <Statistic title="ITEMS STORED" value={totalCurrent.toLocaleString()} prefix={<InboxOutlined />} valueStyle={{ color: '#ff8c00', fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }} />
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card className="stat-card">
-            <Statistic title="Overall Utilization" value={Math.round((totalCurrent / totalCapacity) * 100)} suffix="%" valueStyle={{ color: '#13c2c2' }} />
+          <Card className="stat-card" bordered={false}>
+            <Statistic title="OVERALL UTILIZATION" value={Math.round((totalCurrent / totalCapacity) * 100)} suffix="%" valueStyle={{ color: '#00e5c7', fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }} />
           </Card>
         </Col>
       </Row>
 
-      {/* Warehouse List */}
-      <Card title="Warehouse List" style={{ marginBottom: 24 }}>
-        <Table dataSource={warehouses} columns={columns} rowKey="id" pagination={false} />
+      <Card bordered={false} style={{ marginBottom: 16 }} title={<span style={{ letterSpacing: 1.5 }}>WAREHOUSE LIST</span>}>
+        <Table dataSource={warehouses} columns={columns} rowKey="id" pagination={false} size="small" />
       </Card>
 
-      {/* Warehouse Detail Cards */}
-      <Row gutter={[16, 16]}>
-        {warehouses.map((wh) => {
-          const whProducts = products.filter((p) => p.warehouse === wh.name);
+      <Row gutter={[12, 12]}>
+        {warehouses.map(wh => {
+          const whProducts = products.filter(p => p.warehouse === wh.name);
           const whValue = whProducts.reduce((s, p) => s + p.totalValue, 0);
           const whUnits = whProducts.reduce((s, p) => s + p.quantity, 0);
           const utilPct = Math.round((wh.currentItems / wh.capacity) * 100);
 
           return (
             <Col xs={24} md={8} key={wh.id}>
-              <Card
-                title={
-                  <Space>
-                    <ApartmentOutlined />
-                    {wh.name}
-                  </Space>
-                }
-                extra={<Tag color="blue">{wh.location}</Tag>}
-                style={{ marginBottom: 16 }}
-              >
-                <Descriptions column={1} size="small" style={{ marginBottom: 16 }}>
-                  <Descriptions.Item label="Manager">{wh.manager}</Descriptions.Item>
-                  <Descriptions.Item label="Products">{whProducts.length}</Descriptions.Item>
-                  <Descriptions.Item label="Units">{whUnits.toLocaleString()}</Descriptions.Item>
-                  <Descriptions.Item label="Value" contentStyle={{ fontWeight: 600, color: '#fa8c16' }}>
-                    ${whValue.toLocaleString()}
-                  </Descriptions.Item>
-                </Descriptions>
-
-                <div style={{ marginTop: 12 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: 13 }}>
-                    <span>Capacity Used</span>
-                    <span>{utilPct}%</span>
+              <Card bordered={false} style={{
+                borderTop: `2px solid ${utilPct > 80 ? '#ff3d5a' : '#00e5c7'}`,
+                background: 'var(--bg-surface)',
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <ApartmentOutlined style={{ color: '#00e5c7' }} />
+                    <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, letterSpacing: 1.5 }}>{wh.name}</span>
                   </div>
-                  <Progress percent={utilPct} size="small" strokeColor={utilPct > 80 ? '#ff4d4f' : '#1677ff'} />
+                  <Tag color="blue" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10 }}>{wh.id}</Tag>
+                </div>
+                <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: '#4e5667', marginBottom: 16 }}>
+                  <EnvironmentOutlined style={{ marginRight: 4 }} />{wh.location}
                 </div>
 
-                <div style={{ marginTop: 16 }}>
-                  <div style={{ fontSize: 13, color: '#999', marginBottom: 8 }}>Products in this warehouse:</div>
-                  <Space wrap>
-                    {whProducts.map((p) => (
-                      <Tag key={p.id} color={p.status === 'out-of-stock' ? 'error' : p.status === 'low-stock' ? 'warning' : 'default'}>
-                        {p.name} ({p.quantity})
-                      </Tag>
-                    ))}
-                  </Space>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
+                  <div style={{ padding: 8, background: 'rgba(255,255,255,0.03)', borderRadius: 2 }}>
+                    <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: '#4e5667', letterSpacing: 1.5 }}>MANAGER</div>
+                    <div style={{ fontSize: 13, marginTop: 4 }}>{wh.manager}</div>
+                  </div>
+                  <div style={{ padding: 8, background: 'rgba(255,255,255,0.03)', borderRadius: 2 }}>
+                    <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: '#4e5667', letterSpacing: 1.5 }}>PRODUCTS</div>
+                    <div style={{ fontSize: 13, marginTop: 4, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: '#00e5c7' }}>{whProducts.length}</div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 12 }}>
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: '#4e5667' }}>UNITS</div>
+                    <div style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: 16 }}>{whUnits.toLocaleString()}</div>
+                  </div>
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: '#4e5667' }}>VALUE</div>
+                    <div style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: 16, color: '#ff8c00' }}>${(whValue / 1000).toFixed(1)}K</div>
+                  </div>
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: '#4e5667' }}>USAGE</div>
+                    <div style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: 16, color: utilPct > 80 ? '#ff3d5a' : '#00e5c7' }}>{utilPct}%</div>
+                  </div>
+                </div>
+
+                <div style={{ padding: '10px 8px', background: 'rgba(0,0,0,0.2)', borderRadius: 2, fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: '#4e5667', letterSpacing: 1 }}>
+                  INVENTORY:
+                  {whProducts.map((p, i) => (
+                    <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, paddingBottom: i < whProducts.length - 1 ? 6 : 0 }}>
+                      <span style={{ color: '#8a92a6' }}>{p.sku}</span>
+                      <span style={{ color: statusColors[p.status] || '#8a92a6', fontWeight: 600 }}>{p.quantity}u</span>
+                    </div>
+                  ))}
                 </div>
               </Card>
             </Col>
